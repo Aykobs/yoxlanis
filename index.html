@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<script>
+/* Kullanıcı bilgilerini koru: F12 / Ctrl+Shift+I-J-C / Ctrl+U / sağ tık sessizce engellenir (uyarı gösterilmez) */
+(function () {
+  const block = e => {
+    const k = e.key && e.key.toLowerCase();
+    if (e.key === 'F12') { e.preventDefault(); e.stopPropagation(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k)) { e.preventDefault(); e.stopPropagation(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && ['i', 'j', 'u'].includes(k)) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.ctrlKey && e.key === 'I' && e.shiftKey) { e.preventDefault(); e.stopPropagation(); return; }
+  };
+  document.addEventListener('keydown', block, true);
+  document.addEventListener('contextmenu', e => e.preventDefault());
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6e7ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>try{var t=localStorage.getItem('am_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>AykhaannMusic</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- GİRİŞ KAPISI: siteye girmeden önce herkese bu açılır -->
+<div id="gate">
+  <button class="themeBtn cab iconOnly" id="gateTheme" title="Gece / Gündüz modu"></button>
+  <div class="scene">
+    <div class="flipper" id="flipper">
+
+      <!-- ÖN YÜZ: Giriş -->
+      <div class="circle face front">
+        <form id="loginForm" class="panel">
+          <h1>Giriş</h1><p class="sub">Hesabına giriş yap</p>
+          <label class="field"><span><i data-ic="user"></i></span><input id="lUser" placeholder="Kullanıcı adı veya e-posta" required></label>
+          <label class="field"><span><i data-ic="lock"></i></span><input id="lPass" type="password" placeholder="Şifre" required></label>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="remember"><i></i> Beni hatırla</label>
+            <a href="#" id="forgot">Şifremi unuttum?</a>
+          </div>
+          <p class="err" id="lErr"></p>
+          <button class="btn"><i data-ic="arrow-right-to-bracket"></i> GİRİŞ YAP</button>
+          <p class="switch">Hesabın yok mu? <a href="#" data-go="signup">Kayıt ol</a></p>
+          <p class="switch" style="margin-top:6px"><a href="#" id="guestGo"><i data-ic="user"></i> Konuk olarak giriş yap</a></p>
+        </form>
+      </div>
+
+      <!-- ARKA YÜZ: Kayıt -->
+      <div class="circle face back">
+        <form id="signupForm" class="panel">
+          <h1>Kayıt Ol</h1><p class="sub">Hesabını oluştur</p>
+          <label class="field"><span><i data-ic="user"></i></span><input id="sName" placeholder="Ad Soyad" required></label>
+          <label class="field"><span><i data-ic="envelope"></i></span><input id="sMail" type="email" placeholder="E-posta" required></label>
+          <div class="duo">
+            <label class="field"><span>📅</span><input id="sDob" type="date" title="Doğum tarihi (isteğe bağlı)"></label>
+            <label class="field"><span>⚧</span>
+              <select id="sGender">
+                <option value="na">Cinsiyet</option>
+                <option value="m">Erkek</option>
+                <option value="f">Kadın</option>
+                <option value="other">Diğer</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span><i data-ic="lock"></i></span><input id="sPass" type="password" placeholder="Şifre (en az 6 karakter)" minlength="6" required></label>
+          <p class="err" id="sErr"></p>
+          <button class="btn"><i data-ic="user-plus"></i> HESAP OLUŞTUR</button>
+          <p class="switch">Zaten hesabın var mı? <a href="#" data-go="login">Giriş yap</a></p>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SİTE -->
+<div id="app" class="hidden">
+  <header>
+    <div class="logo" style="cursor:pointer"><img src="logo.svg" alt=""><span>Aykhaann<b>Music</b></span></div>
+    <input id="q" class="search" placeholder="Şarkı, sanatçı ara...">
+    <button id="cab" class="cab"><i data-ic="circle-user"></i><span>Kabinet</span></button>
+    <button class="themeBtn cab iconOnly" title="Gece / Gündüz modu"></button>
+    <div class="notifwrap">
+      <button id="notifyBtn" class="nb" title="Bildirimler"><i data-ic="bell"></i><span class="badge zero" id="notifyCount">0</span></button>
+    </div>
+    <div class="user"><span id="who"></span><button id="moreBtn" class="cab iconOnly" title="Daha fazla"><i data-ic="bars"></i></button></div>
+  </header>
+  <div id="notifPanel" class="notifPanel"></div>
+  <div id="chatPanel" hidden></div>
+  <aside id="rail">
+    <div class="rwrap" id="followWrap">
+      <button class="rbtn" id="rFollow" title="Takip Ettiğim Müzisyenler"><i data-ic="users"></i><i id="fCount" class="cnt">0</i></button>
+      <div class="rpop"><div class="rbox"><h4>Takip Ettiğim Müzisyenler</h4><div id="followList"></div></div></div>
+    </div>
+    <div class="rwrap" id="friendWrap">
+      <button class="rbtn" id="rFriends" title="Arkadaşlar"><i data-ic="comments"></i><i id="frCount" class="cnt">0</i></button>
+      <div class="rpop"><div class="rbox"><h4>Arkadaşlar</h4><input id="frSearch" class="frSearch" placeholder="Ara..."><div id="friendList"></div></div></div>
+    </div>
+    <div class="rwrap" id="sugWrap">
+      <button class="rbtn" id="rSug" title="Arkadaş Bul"><i data-ic="magnifying-glass"></i><i id="sugCount" class="cnt">0</i></button>
+      <div class="rpop"><div class="rbox"><h4>Arkadaş Bul</h4><p class="rboxHint">Müzik yüklemeyen kullanıcılar burada birbirini bulur.</p><div id="sugList"></div></div></div>
+    </div>
+    <button class="rbtn" id="rFav" title="Kaydedilenler"><i data-ic="bookmark"></i></button>
+    <button class="rbtn" id="rLib" title="Kitaplığın"><i data-ic="table-cells"></i></button>
+  </aside>
+  <main>
+    <div id="home">
+      <div id="stories" class="stories"></div>
+      <section id="hero" class="hero hidden"></section>
+      <div id="chips" class="chips"></div>
+      <h2 id="title" class="sec">Popüler müzikler</h2>
+      <p id="note" class="note"></p>
+      <div id="grid" class="grid"></div>
+      <div id="searchRes" class="hidden">
+        <div id="stTabs" class="chips"></div>
+        <div id="stPane"></div>
+      </div>
+    </div>
+    <div id="profile" class="hidden"></div>
+    <div id="flist" class="hidden"></div>
+    <div id="favs" class="hidden"></div>
+    <div id="library" class="hidden"></div>
+    <div id="albumView" class="hidden"></div>
+    <div id="settingsPage" class="hidden"></div>
+    <footer class="siteFoot">
+      <div class="sfTop">
+        <div class="sfSocial">
+          <a href="https://www.instagram.com/aykhandi/" target="_blank" rel="noopener" title="Instagram"><i data-ic="instagram"></i></a>
+          <a href="https://www.tiktok.com/@kick_aykhaann" target="_blank" rel="noopener" title="TikTok"><i data-ic="tiktok"></i></a>
+          <a href="https://youtube.com/@aykhaann" target="_blank" rel="noopener" title="YouTube"><i data-ic="youtube"></i></a>
+        </div>
+        <div class="sfLinks"><a href="https://youtube.com/@aykhaann" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@kick_aykhaann" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/aykhandi/" target="_blank" rel="noopener">Instagram</a><a href="mailto:ayxanvelizade313@gmail.com">İletişim</a></div>
+      </div>
+      <div class="sfContact"><span class="sfT">İş teklifleri / İletişim</span>
+        <div class="sfC"><i data-ic="phone"></i><a href="tel:+994557811875">+994 55 781 1875</a></div>
+        <div class="sfC"><i data-ic="envelope"></i><a href="mailto:ayxanvelizade313@gmail.com">ayxanvelizade313@gmail.com</a></div>
+      </div>
+      <div class="sfBottom"><span>© 2026 AykhaannMusic — <b>Tüm hakları saklıdır.</b></span><a href="#" id="ftPrivacy">Gizlilik</a><a href="#" id="ftTerms">Kullanım Şartları</a></div>
+    </footer>
+  </main>
+  <footer id="player">
+    <div class="pl-left" id="plLeft" title="Şimdi çalıyor"><img id="pCover" alt=""><div class="meta"><b id="pTitle">Bir müzik seç</b><small id="pArtist"></small></div></div>
+    <div class="pl-mid">
+      <div class="pl-bar"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
+      <div class="pl-btns"><button id="bShuf" title="Karışık çal"><i data-ic="shuffle"></i></button><button id="bPrev"><i data-ic="backward-step"></i></button><button id="bPlay" class="main"><i data-ic="play"></i></button><button id="bNext"><i data-ic="forward-step"></i></button><button id="bRep" title="Tekrar oynat"><i data-ic="repeat"></i></button></div>
+    </div>
+    <div class="pl-right"><i class="expand" data-ic="chevron-up" id="plExpand" style="cursor:pointer"></i></div>
+    <audio id="audio"></audio>
+  </footer>
+  <aside id="queue"><div class="qh"><b>Sıradaki</b><button id="qx"><i data-ic="xmark"></i></button></div><div id="qlist"></div></aside>
+</div>
+
+<div id="np" class="hidden">
+  <div id="npBg"></div>
+  <div class="npWrap">
+    <section class="npMain">
+      <div class="npTop"><button id="npClose" class="npBtn"><i data-ic="chevron-down"></i></button><b>Şimdi çalıyor</b><span style="width:44px"></span></div>
+      <div class="npArt"><canvas id="npCv"></canvas><img id="npImg" alt=""></div>
+      <div class="npInfo"><b id="npTitle"></b><small id="npArtist"></small></div>
+      <div class="npSeek"><span id="npCur">0:00</span><input type="range" id="npSeek" min="0" max="1000" value="0"><span id="npDur">0:00</span></div>
+      <div class="npCtl"><button id="npShuf"><i data-ic="shuffle"></i></button><button id="npPrev"><i data-ic="backward-step"></i></button><button id="npPlay" class="big"><i data-ic="play"></i></button><button id="npNext"><i data-ic="forward-step"></i></button><button id="npRep"><i data-ic="repeat"></i></button></div>
+      <div class="npAct"><button id="npLike"></button><button id="npComm"></button><button id="npShare"></button></div>
+    </section>
+    <section class="npSide">
+      <div class="npTabs"><button data-tab="c" class="on">Yorumlar</button><button data-tab="q">Sıradaki</button></div>
+      <div id="npActSide" class="npActSide"></div>
+      <div id="npAlbs" class="npAlbs"></div>
+      <div id="npCP"><div id="npList"></div>
+        <form id="npForm"><div id="npEmo"></div><div class="npComposer"><input id="npInput" maxlength="300" placeholder="Yorum yaz..." autocomplete="off"><button id="npSend" type="submit" title="Gönder"><i data-ic="paper-plane"></i></button></div></form></div>
+      <div id="npQ" class="hidden"></div>
+    </section>
+  </div>
+</div>
+<div id="moreMenu"></div>
+
+<dialog id="upDlg">
+  <form id="upForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:16px">Müzik Yükle</h1>
+    <label class="field"><span>🎵</span><input id="upTitle" placeholder="Şarkı adı" maxlength="80" required></label>
+    <label class="field"><span>🏷️</span><select id="upGenre"></select></label>
+    <div class="row" style="gap:14px;margin-bottom:12px">
+      <label class="field" style="flex:1;margin:0;height:40px"><span>🔞</span><select id="upAge">
+        <option value="all">Tüm yaşlar</option><option value="13">13+</option><option value="18">18+ (kısıtlı)</option>
+      </select></label>
+    </div>
+    <p class="sub" style="text-align:left;margin:0 0 4px">Müzik dosyası (mp3, wav, m4a, ogg, flac - en fazla 40 MB)</p>
+    <label class="field"><input id="upFile" type="file" accept="audio/*" required></label>
+    <p class="sub" style="text-align:left;margin:0 0 4px">Kapak resmi (isteğe bağlı)</p>
+    <label class="field"><input id="upCover" type="file" accept="image/*"></label>
+    <p class="err" id="upErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="upCancel">VAZGEÇ</button><button class="btn" id="upBtn">YÜKLE</button></div>
+  </form>
+</dialog>
+<dialog id="rcDlg">
+  <h1 style="font-size:1.5rem">Kurtarma Kodun 🔑</h1>
+  <p class="sub" style="text-align:left;margin:8px 0 0">Şifreni unutursan hesabını sadece bu kodla kurtarabilirsin. Güvenli bir yere kaydet, bir daha gösterilmeyecek.</p>
+  <div id="rcCode" class="rccode"></div>
+  <div style="display:flex;gap:10px"><button type="button" class="btn" id="rcCopy">KOPYALA</button><button type="button" class="btn" id="rcOk">KAYDETTİM</button></div>
+</dialog>
+<dialog id="fpDlg">
+  <form id="fpForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:6px">Şifremi Unuttum</h1>
+    <p class="sub" style="text-align:left">Kayıt olurken verilen kurtarma kodunu gir.</p>
+    <label class="field"><span>👤</span><input id="fpId" placeholder="Kullanıcı adı veya e-posta" required></label>
+    <label class="field"><span>🔑</span><input id="fpCode" placeholder="Kurtarma kodu (XXXXX-XXXXX)" required></label>
+    <label class="field"><span>🔒</span><input id="fpPass" type="password" placeholder="Yeni şifre (en az 6)" minlength="6" required></label>
+    <p class="err" id="fpErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="fpCancel">VAZGEÇ</button><button class="btn">ŞİFREYİ DEĞİŞTİR</button></div>
+  </form>
+</dialog>
+<dialog id="acDlg">
+  <form id="acForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:14px">Hesap Ayarları</h1>
+    <label class="field"><span>🔒</span><input id="acOld" type="password" placeholder="Mevcut şifre" required></label>
+    <label class="field"><span>🆕</span><input id="acNew" type="password" placeholder="Yeni şifre (boşsa değişmez)" minlength="6"></label>
+    <p class="err" id="acErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="acCancel">KAPAT</button><button class="btn">ŞİFREYİ KAYDET</button></div>
+    <p class="switch"><a href="#" id="acDel" class="dangerLink">Hesabı sil</a></p>
+    <p class="switch"><a href="#" id="acRc">Yeni kurtarma kodu üret</a> (mevcut şifre gerekir)</p>
+  </form>
+</dialog>
+<dialog id="langDlg">
+  <div class="langGrid" id="langGrid"></div>
+  <div style="margin-top:16px;text-align:center"><button class="btn" id="langClose">KAPAT</button></div>
+</dialog>
+<dialog id="rpDlg">
+  <form id="rpForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:14px">Bir sorun bildir</h1>
+    <label class="field" style="height:auto;padding:10px 14px"><textarea id="rpText" rows="4" maxlength="500" placeholder="Sorunu kısaca anlat..."></textarea></label>
+    <p class="err" id="rpErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="rpCancel">VAZGEÇ</button><button class="btn">GÖNDER</button></div>
+  </form>
+</dialog>
+<dialog id="daDlg">
+  <form id="daForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:10px">Hesabı sil</h1>
+    <p class="sub" style="text-align:left">Hesabın, müziklerin ve yorumların kalıcı olarak silinecek. Onaylamak için şifreni yaz.</p>
+    <label class="field"><span><i data-ic="lock"></i></span><input id="daPass" type="password" placeholder="Şifre" required></label>
+    <p class="err" id="daErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="daCancel">VAZGEÇ</button><button class="btn dangerBtn">HESABI KALICI OLARAK SİL</button></div>
+  </form>
+</dialog>
+<dialog id="alDlg">
+  <form id="alForm" method="dialog">
+    <h1 style="font-size:1.4rem;margin-bottom:14px" id="alTitle">Albüm / Çalma Listesi</h1>
+    <label class="field"><span>📀</span><input id="alName" placeholder="Albüm adı" maxlength="60" required></label>
+    <label class="field"><span>📝</span><input id="alDesc" placeholder="Açıklama (isteğe bağlı)" maxlength="200"></label>
+    <p class="sub" style="text-align:left;margin:0 0 6px">Görünürlük</p>
+    <div class="visPick" id="alVis">
+      <button type="button" data-v="public" class="on"><i data-ic="users"></i> Herkese Açık</button>
+      <button type="button" data-v="friends"><i data-ic="user-check"></i> Sadece Arkadaşlar</button>
+      <button type="button" data-v="private"><i data-ic="lock"></i> Gizli</button>
+    </div>
+    <p class="sub" style="text-align:left;margin:10px 0 6px">Yaş grubu</p>
+    <label class="field" style="height:40px"><span>🔞</span><select id="alAge">
+      <option value="all">Tüm yaşlar</option><option value="13">13+</option><option value="18">18+ (kısıtlı)</option>
+    </select></label>
+    <p class="sub" style="text-align:left;margin:8px 0 4px">Kapak fotoğrafı</p>
+    <label class="field"><input id="alCover" type="file" accept="image/*"></label>
+    <p class="err" id="alErr"></p>
+    <div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn" id="alCancel">VAZGEÇ</button><button class="btn" id="alSave">KAYDET</button></div>
+  </form>
+</dialog>
+<div id="ageGate" hidden>
+  <div class="agBox"><div class="agIc">🔞</div><h2 id="agTitle">Yaş kontrolü</h2><p id="agDesc">Bu sitede 18 yaş kısıtlı müzikler var. 18 yaşından büyük olduğunu onaylıyor musun?</p>
+    <div class="agBtns"><button class="btn" id="agYes">Evet, 18+</button><button class="btn" id="agNo" style="background:none;box-shadow:var(--out);color:var(--mut)">Hayır</button></div>
+  </div>
+</div>
+<dialog id="epDlg">
+  <form id="epForm" method="dialog">
+    <h1 style="font-size:1.5rem;margin-bottom:14px">Profilini Düzenle</h1>
+    <label class="field"><span>👤</span><input id="epName" placeholder="Adın" maxlength="40" required></label>
+    <p class="sub" style="text-align:left;margin:0 0 4px">Biyografi (en fazla 200 karakter)</p>
+    <label class="field" style="height:auto;padding:10px 14px"><textarea id="epBio" maxlength="200" rows="3" placeholder="Kendini kısaca anlat..."></textarea></label>
+    <p class="sub" style="text-align:left;margin:0 0 4px">Profil fotoğrafı (isteğe bağlı)</p>
+    <label class="field"><input id="epAvatar" type="file" accept="image/*"></label>
+    <p class="err" id="epErr"></p>
+    <div style="display:flex;gap:10px"><button type="button" class="btn" id="epCancel">VAZGEÇ</button><button class="btn">KAYDET</button></div>
+  </form>
+</dialog>
+<div id="loginNote"><span id="nlMsg"></span><button id="nlGo">Giriş yap</button><button id="nlX">✕</button></div>
+<div id="sv" class="hidden">
+  <div id="svBg"></div>
+  <div class="svTop"><div id="svBars"></div><div class="svUser"><span id="svAv"></span><b id="svName"></b><small id="svAgo"></small><span style="flex:1"></span><button id="svX" title="Kapat"><i data-ic="xmark"></i></button></div></div>
+  <canvas id="svCv"></canvas>
+  <div class="svBottom"><b id="svTitle"></b><small id="svArtist"></small><br><button id="svDel" class="svDelBtn"><i data-ic="trash"></i><span>Sil</span></button></div>
+  <div class="svL" id="svL"></div><div class="svR" id="svR"></div>
+  <audio id="svA1" preload="auto"></audio><audio id="svA2" preload="auto"></audio>
+</div>
+<div id="toast"></div>
+
+<script src="icons.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
